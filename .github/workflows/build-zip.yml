@@ -1,3 +1,4 @@
+
 name: Build from zip
 
 on:
@@ -6,12 +7,27 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Unzip project
-        run: unzip -o "basra-android-updated*.zip" -d unzipped
+      - name: Find and unzip project
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(basra-android-updated*.zip)
+
+          if [ ${#files[@]} -ne 1 ]; then
+            echo "Expected exactly one matching ZIP file."
+            echo "Found: ${#files[@]}"
+            ls -lah
+            exit 1
+          fi
+
+          echo "Extracting: ${files[0]}"
+          unzip -o "${files[0]}" -d unzipped
 
       - name: Set up Java
         uses: actions/setup-java@v4
